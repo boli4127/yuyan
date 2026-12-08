@@ -31,7 +31,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .kh-a{border:0;border-radius:14px;color:#fff;font-size:20px;font-weight:900;min-height:96px;padding:10px;display:flex;align-items:center;gap:10px;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:opacity .2s,transform .1s}
 .kh-a:active{transform:translateY(3px)}
 .kh-a .sh{font-size:28px;flex:none;width:34px;text-align:center}
-.kh-a.dim{opacity:.25}.kh-a.win{outline:5px solid #fff;box-shadow:0 0 0 9px #16a34a}
+.kh-a.dim{opacity:.25}.kh-a.win{outline:5px solid #fff;box-shadow:0 0 0 9px #2e8f8c}
 .kh-bg{background:linear-gradient(160deg,#46178f,#864cbf);border-radius:24px;padding:14px;color:#fff}
 .kh-bg .card{color:var(--ink)}
 .kh-res{text-align:center;padding:20px 10px}.kh-res .pt{font-size:48px;font-weight:900}
@@ -43,7 +43,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .mc .in{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
 .mc.up .in,.mc.ok .in{transform:rotateY(180deg)}
 .mc .fa{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:6px;font-weight:800;font-size:16px;text-align:center}
-.mc .fr{background:linear-gradient(135deg,#16a34a,#2563eb);color:#fff;font-size:30px;box-shadow:0 4px 0 #1e3a8a}
+.mc .fr{background:linear-gradient(135deg,#2e8f8c,#2f6fb5);color:#fff;font-size:30px;box-shadow:0 4px 0 #1c2d48}
 .mc .bk{background:#fff;border:2px solid var(--line);transform:rotateY(180deg)}
 .mc.ok .bk{background:var(--gl);border-color:var(--ok)}
 .mascot{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
@@ -51,8 +51,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @keyframes bob2{to{transform:translateY(-6px) rotate(-4deg)}}
 .mascot .bub{background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 14px;position:relative;flex:1}
 .mascot .bub:before{content:"";position:absolute;left:-10px;top:18px;border:8px solid transparent;border-right-color:var(--line)}
-.daily{background:linear-gradient(135deg,#16a34a,#0ea5e9);color:#fff;border-radius:22px;padding:18px;margin:12px 0}
-.daily .btn{background:#fff;color:#16a34a;border-color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.daily{background:linear-gradient(135deg,#2e8f8c,#0ea5e9);color:#fff;border-radius:22px;padding:18px;margin:12px 0}
+.daily .btn{background:#fff;color:#1c2d48;border-color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .daily b.n{font-size:34px}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .badge{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center;font-size:13px}
@@ -69,7 +69,7 @@ let AC=null;
 function ac(){if(P().set.sound===false)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
 function tone(f,t0,d,type,vol){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,c.currentTime+t0);g.gain.linearRampToValueAtTime(vol||.18,c.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t0+d);o.connect(g).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+d+.05)}
 function confetti(){let cv=$('confetti');if(cv)cv.remove();cv=document.createElement('canvas');cv.id='confetti';document.body.appendChild(cv);const W=cv.width=innerWidth,H=cv.height=innerHeight,c=cv.getContext('2d');
- const cols=['#16a34a','#2563eb','#dc2626','#f59e0b','#a855f7','#ec4899'];const ps=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:Math.random()*8+5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}));
+ const cols=['#2e8f8c','#2f6fb5','#d2502a','#f0b43c','#7466cf','#8fd0c8'];const ps=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:Math.random()*8+5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}));
  const t0=performance.now();(function f(t){c.clearRect(0,0,W,H);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.vx*=.99;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()});if(t-t0<2600)requestAnimationFrame(f);else cv.remove()})(t0)}
 window.YYfx={ok(){tone(660,0,.12);tone(990,.09,.18)},no(){tone(200,0,.22,'square',.08)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.25,'triangle',.16))},tick(){tone(880,0,.04,'sine',.05)},confetti};
 
@@ -103,11 +103,11 @@ function daily(M){const nw=newWords(dailyN());const due=dueWords().slice(0,15);c
  learn()}
 
 /* ---------- 背单词中心 ---------- */
-const GAMES2=[['kahoot','🎯','抢答大挑战','限时抢答，答得越快分越高，连对有奖励。可以和朋友双人对战！','#864cbf'],['memory','🃏','翻牌记忆','翻开两张牌，找到单词和它的中文','#0ea5e9'],['flash','📇','闪卡','看词回忆意思，按记忆程度安排复习','#16a34a'],['listen','🎧','听音选词','只听声音选单词，练耳朵','#2563eb'],['spell','✍️','拼写听写','听读音写单词，俄语有屏幕键盘','#f59e0b'],['speak','🎤','跟读打分','对着麦克风读，系统打分','#dc2626'],['match','🧩','配对消消乐','限时把单词和中文配对','#14b8a6'],['order','🧱','句子拼装','把单词排成正确的句子','#8b5cf6'],['speed','⚡','快速反应','60 秒答对尽量多的题','#ea580c'],['mist','📕','错题复习','专门练答错过的词','#be123c']];
+const GAMES2=[['kahoot','🎯','抢答大挑战','限时抢答，答得越快分越高，连对有奖励。可以和朋友双人对战！','#864cbf'],['memory','🃏','翻牌记忆','翻开两张牌，找到单词和它的中文','#0ea5e9'],['flash','📇','闪卡','看词回忆意思，按记忆程度安排复习','#2e8f8c'],['listen','🎧','听音选词','只听声音选单词，练耳朵','#2563eb'],['spell','✍️','拼写听写','听读音写单词，俄语有屏幕键盘','#f59e0b'],['speak','🎤','跟读打分','对着麦克风读，系统打分','#dc2626'],['match','🧩','配对消消乐','限时把单词和中文配对','#14b8a6'],['order','🧱','句子拼装','把单词排成正确的句子','#8b5cf6'],['speed','⚡','快速反应','60 秒答对尽量多的题','#ea580c'],['mist','📕','错题复习','专门练答错过的词','#be123c']];
 function vGame(M){const p=P();const due=dueWords().length,nw=newWords(dailyN()).length,dd=(p.daily||{})[A.today()];
  M.innerHTML=`<h2>🧠 背单词</h2>
 <div class="daily"><div class="row" style="justify-content:space-between;align-items:center"><div><div style="font-weight:900;font-size:20px">今日背词 ${dd?'✅':''}</div><div>新词 <b class="n">${nw}</b>　该复习 <b class="n">${due}</b></div><div class="small" style="opacity:.9">学新词 → 马上练习 → 复习旧词（按记忆曲线）</div></div><button class="btn" id="gDaily">${dd?'再来一次':'开始 →'}</button></div>
-<div class="row" style="margin-top:10px;font-size:14px">每天新词：${[5,10,15].map(n=>`<button class="chip ${dailyN()===n?'on':''}" data-dn="${n}" style="background:${dailyN()===n?'#fff':'rgba(255,255,255,.2)'};color:${dailyN()===n?'#16a34a':'#fff'};border-color:#fff">${n} 个</button>`).join('')}</div></div>
+<div class="row" style="margin-top:10px;font-size:14px">每天新词：${[5,10,15].map(n=>`<button class="chip ${dailyN()===n?'on':''}" data-dn="${n}" style="background:${dailyN()===n?'#fff':'rgba(255,255,255,.2)'};color:${dailyN()===n?'#2e8f8c':'#fff'};border-color:#fff">${n} 个</button>`).join('')}</div></div>
 <div class="card"><div class="row"><b>词的范围：</b><select id="gSrc" style="font-size:16px;padding:8px;border-radius:10px;border:2px solid var(--line)"><option value="learned">已学过的词</option><option value="due">该复习的 (${due})</option><option value="mist">错题本 (${Object.keys(p.mist).length})</option><option value="read">读过的故事生词</option><option value="readall">全部故事生词 (${A.XW.length})</option><option value="all">全部课程单词 (${A.ALL.length})</option>${A.U.map((u,i)=>`<option value="${u.id}">第${i+1}单元 ${esc(u.zh)}</option>`).join('')}</select></div>
 <div class="row" style="margin-top:8px"><b>语言：</b><span class="seg" id="gLang">${[['en','英语'],['both','英俄混合'],['ru','俄语']].map(([k,t])=>`<button data-l="${k}" class="${p.set.lang===k?'on':''}">${t}</button>`).join('')}</span></div></div>
 <div class="games">${GAMES2.map(g=>`<button class="game" data-g="${g[0]}" style="border-color:${g[4]}33"><div class="ic">${g[1]}</div><b style="color:${g[4]}">${g[2]}</b><small>${g[3]}</small></button>`).join('')}</div>
@@ -233,7 +233,7 @@ function setExtra(M){const ex=$('setExtra');if(!ex)return;const p=P();const b=ba
 
 /* ---------- 挂到主程序 ---------- */
 window.YYviews=Object.assign(window.YYviews||{},{game:vGame,art:vRead,video:vVideo});
-const UC=['#16a34a','#0ea5e9','#f59e0b','#ec4899','#14b8a6','#8b5cf6','#ef4444','#2563eb','#d946ef','#ea580c'];
+const UC=['#2e8f8c','#2f6fb5','#7466cf','#d9902a','#2c9a5a','#d2502a','#3d8fa0','#1c2d48','#b0569a','#5a7d2a'];
 function colorPath(M){M.querySelectorAll('.unit-h').forEach((h,i)=>{if(!h.classList.contains('lock'))h.style.background=`linear-gradient(135deg,${UC[i%UC.length]},${UC[i%UC.length]}bb)`});
  M.querySelectorAll('.node').forEach(n=>{if(n.classList.contains('lock')||n.classList.contains('done'))return;const c=UC[+n.dataset.u%UC.length];n.style.background=c;n.style.boxShadow=`0 6px 0 ${c}99`})}
 window.YYafter=function(t,M){if(t==='path'){colorPath(M);mascot(M)}if(t==='set')setExtra(M)};

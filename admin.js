@@ -130,7 +130,7 @@ function wrap(c,t,maxW){const L=[];let cur='';for(const ch of [...t]){const n=cu
 function fit(c,t,w,size,weight){let f=size;c.font=`${weight} ${f}px ${FONT}`;while(c.measureText(t).width>w&&f>14){f-=2;c.font=`${weight} ${f}px ${FONT}`}}
 function card(c,x,y,w,h,a,big){const pad=big?50:30,k=big?1.6:1;
  c.fillStyle='#fff';c.fillRect(x,y,w,h);
- c.fillStyle='#16a34a';c.fillRect(x,y,w,big?14:9);
+ c.fillStyle='#2e8f8c';c.fillRect(x,y,w,big?14:9);
  c.fillStyle='#1f2937';fit(c,a.name,w-2*pad,Math.round(32*k),800);let yy=y+pad+Math.round(32*k);c.fillText(a.name,x+pad,yy);
  yy+=Math.round(30*k);c.fillStyle='#6b7280';c.font=`400 ${Math.round(17*k)}px ${FONT}`;c.fillText('双语通 · 英语 + 俄语',x+pad,yy);
  yy+=Math.round(46*k);

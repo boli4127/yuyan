@@ -53,15 +53,31 @@ function voiceFor(lang){
 function hasVoice(lang){loadVoices();return !!voiceFor(lang)}
 let curBtn=null;
 function speak(text,lang,slow,btn){
- if(!window.speechSynthesis){toast('这个浏览器不支持朗读');return}
- speechSynthesis.cancel();if(curBtn)curBtn.classList.remove('playing');
- const u=new SpeechSynthesisUtterance(forSpeech(text));
- u.lang=lang==='ru'?'ru-RU':'en-US';const v=voiceFor(lang);if(v)u.voice=v;
- u.rate=(slow?0.55:0.92)*(P.set.rate||1);
- if(btn){curBtn=btn;btn.classList.add('playing');u.onend=u.onerror=()=>btn.classList.remove('playing')}
- speechSynthesis.speak(u);
- if(lang==='ru'&&!v&&VOICES.length&&!speak.warned){speak.warned=1;toast('您的设备可能没有俄语语音。iPad：设置 → 辅助功能 → 朗读内容 → 声音 → 俄语，下载一个声音（例如 Milena）。',7000)}
- return new Promise(r=>{u.onend=()=>{if(btn)btn.classList.remove('playing');r()};u.onerror=()=>{if(btn)btn.classList.remove('playing');r()}})}
+ const SS=window.speechSynthesis;
+ if(!SS){toast('这个浏览器不支持朗读');return Promise.resolve()}
+ if(!VOICES.length)loadVoices();
+ if(curBtn)curBtn.classList.remove('playing');
+ const busy=SS.speaking||SS.pending;
+ try{SS.resume()}catch(e){}
+ if(busy)SS.cancel();
+ return new Promise(res=>{
+  let finished=false;const done=()=>{if(finished)return;finished=true;if(btn)btn.classList.remove('playing');res()};
+  const say=(useVoice)=>{
+   const u=new SpeechSynthesisUtterance(forSpeech(text));window._yyU=u;
+   u.lang=lang==='ru'?'ru-RU':'en-US';const v=useVoice?voiceFor(lang):null;if(v)u.voice=v;
+   u.rate=(slow?0.55:0.92)*(P.set.rate||1);u.volume=1;
+   u.onend=done;
+   u.onerror=e=>{const er=e&&e.error;if(useVoice&&v&&er!=='interrupted'&&er!=='canceled'){say(false)}else done()};
+   SS.speak(u);
+   if(lang==='ru'&&!v&&useVoice&&VOICES.length&&!speak.warned){speak.warned=1;toast('您的设备可能没有俄语语音。iPad：设置 → 辅助功能 → 朗读内容 → 声音 → 俄语，下载一个声音（例如 Milena）。',7000)}
+  };
+  if(btn){curBtn=btn;btn.classList.add('playing')}
+  if(busy)setTimeout(()=>say(true),120);else say(true);
+  setTimeout(done,4000+String(text).length*(slow?220:130));
+ })}
+/* iPad：第一次触摸时“解锁”朗读功能 */
+(function(){let ok=false;const unlock=e=>{if(ok||!window.speechSynthesis)return;ok=true;if(e&&e.target&&e.target.closest&&e.target.closest('[data-say]'))return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};
+ document.addEventListener('touchend',unlock,{capture:true});document.addEventListener('click',unlock,{capture:true})})();
 function spk(text,lang,slow){return `<button class="spk ${lang}${slow?' slow':''}" data-say="${esc(text)}" data-lang="${lang}" ${slow?'data-slow="1"':''} aria-label="朗读">${slow?'🐢慢':'🔊'}</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.preventDefault();e.stopPropagation();speak(b.dataset.say,b.dataset.lang,!!b.dataset.slow,b)}},true);
 
@@ -240,7 +256,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#tabs button');i
 const STEPS=[['w','📘','学单词'],['p','🏋️','练习'],['s','💬','句子'],['g','📐','语法'],['a','📖','文章'],['t','🏆','单元测验']];
 function vPath(M){
  const done=U.filter(unitDone).length;const dToday=P.days[today()]||0;const goal=30;
- M.innerHTML=`<div class="card hero"><svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#e5e7eb" stroke-width="10"/><circle cx="40" cy="40" r="34" fill="none" stroke="#16a34a" stroke-width="10" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="${213.6*(1-Math.min(1,dToday/goal))}" transform="rotate(-90 40 40)"/><text x="40" y="46" text-anchor="middle" font-size="18" font-weight="900" fill="#1f2937">${Math.min(dToday,999)}</text></svg>
+ M.innerHTML=`<div class="card hero"><svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#e5e7eb" stroke-width="10"/><circle cx="40" cy="40" r="34" fill="none" stroke="#2e8f8c" stroke-width="10" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="${213.6*(1-Math.min(1,dToday/goal))}" transform="rotate(-90 40 40)"/><text x="40" y="46" text-anchor="middle" font-size="18" font-weight="900" fill="#1d2b45">${Math.min(dToday,999)}</text></svg>
 <div><b style="font-size:19px">今日目标：${dToday}/${goal} ⚡</b><div class="mute small">已完成 ${done}/${U.length} 个单元 · 已学 ${Object.keys(P.seen).length}/${ALL.length} 个词 · 正确率 ${P.stat.n?Math.round(P.stat.ok/P.stat.n*100)+'%':'—'}</div>
 <div class="row" style="margin-top:8px"><span class="seg" id="langSeg">${[['en','只学英语'],['both','英俄同学'],['ru','只学俄语']].map(([k,t])=>`<button data-l="${k}" class="${P.set.lang===k?'on':''}">${t}</button>`).join('')}</span></div></div></div>
 ${Object.keys(P.mist).length?`<div class="card row" style="justify-content:space-between"><span>📕 错题本里有 <b>${Object.keys(P.mist).length}</b> 个词需要复习</span><button class="btn" id="goMist">去复习</button></div>`:''}
